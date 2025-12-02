@@ -8,10 +8,12 @@ import 'package:flutter/foundation.dart';
 class DatabaseServiceImpl implements IDatabaseService {
   Box? _credenciaisBox;
   Box? _senhaMestraBox;
+  Box? _chavesSSHBox;
   bool _initialized = false;
 
   static const String _credenciaisBoxName = 'credenciais';
   static const String _senhaMestraBoxName = 'senha_mestra';
+  static const String _chavesSSHBoxName = 'chaves_ssh';
 
   @override
   Future<void> inicializar() async {
@@ -27,8 +29,14 @@ class DatabaseServiceImpl implements IDatabaseService {
       if (kIsWeb) {
         debugPrint('[DATABASE] Modo WEB - usando IndexedDB para persistência');
         // No web, Hive.initFlutter() usa automaticamente IndexedDB
-        // que persiste os dados no navegador
-        await Hive.initFlutter('cofre_senhas_db');
+        // que persiste os dados no navegador.
+        //
+        // FIX (02/12/2025): Anteriormente, estava sendo passado 'cofre_senhas_db'
+        // como argumento. Isso causava erro na persistência web, pois o Hive
+        // no navegador não utiliza caminhos de diretório da mesma forma que
+        // no desktop/mobile. A chamada deve ser sem argumentos para usar
+        // o padrão do IndexedDB corretamente.
+        await Hive.initFlutter();
       } else {
         debugPrint('[DATABASE] Modo DESKTOP/MOBILE - usando arquivos locais');
         await Hive.initFlutter();
@@ -39,6 +47,7 @@ class DatabaseServiceImpl implements IDatabaseService {
       debugPrint('[DATABASE] Abrindo boxes persistentes...');
       _credenciaisBox = await Hive.openBox(_credenciaisBoxName);
       _senhaMestraBox = await Hive.openBox(_senhaMestraBoxName);
+      _chavesSSHBox = await Hive.openBox(_chavesSSHBoxName);
 
       _initialized = true;
       debugPrint(
@@ -49,6 +58,9 @@ class DatabaseServiceImpl implements IDatabaseService {
       );
       debugPrint(
         '[DATABASE] - Senha Mestra: ${_senhaMestraBox!.length} registros',
+      );
+      debugPrint(
+        '[DATABASE] - Chaves SSH: ${_chavesSSHBox!.length} registros',
       );
       debugPrint(
         '[DATABASE] 💾 Dados persistem em: ${kIsWeb ? "IndexedDB do navegador" : "Arquivos locais"}',
@@ -65,6 +77,7 @@ class DatabaseServiceImpl implements IDatabaseService {
     debugPrint('[DATABASE] Fechando boxes...');
     await _credenciaisBox?.close();
     await _senhaMestraBox?.close();
+    await _chavesSSHBox?.close();
     _initialized = false;
     debugPrint('[DATABASE] Conexões fechadas!');
   }
@@ -81,6 +94,11 @@ class DatabaseServiceImpl implements IDatabaseService {
         throw StateError('Box de senha mestra não está aberta');
       }
       return _senhaMestraBox!;
+    } else if (tabela == DatabaseConstants.tabelaChavesSSH) {
+      if (_chavesSSHBox == null || !_chavesSSHBox!.isOpen) {
+        throw StateError('Box de chaves SSH não está aberta');
+      }
+      return _chavesSSHBox!;
     } else {
       throw ArgumentError('Tabela desconhecida: $tabela');
     }
@@ -92,13 +110,45 @@ class DatabaseServiceImpl implements IDatabaseService {
       debugPrint('[DATABASE] Consulta: $query');
 
       // Parse simples de query SQL para Hive
-      if (query.toUpperCase().contains('SELECT')) {
+      final upper = query.toUpperCase();
+
+      // Tratamento explícito para DELETE (bugfix): anteriormente o DELETE
+      // estava sendo verificado dentro do bloco de SELECT e, por isso,
+      // consultas do tipo 'DELETE FROM ...' não eram executadas.
+      if (upper.contains('DELETE')) {
         // Extrai o nome da tabela
         String tabela;
-        if (query.contains(DatabaseConstants.tabelaCredenciais)) {
+        if (upper.contains(DatabaseConstants.tabelaCredenciais.toUpperCase())) {
           tabela = DatabaseConstants.tabelaCredenciais;
-        } else if (query.contains(DatabaseConstants.tabelaSenhaMestra)) {
+        } else if (upper
+            .contains(DatabaseConstants.tabelaSenhaMestra.toUpperCase())) {
           tabela = DatabaseConstants.tabelaSenhaMestra;
+        } else if (upper
+            .contains(DatabaseConstants.tabelaChavesSSH.toUpperCase())) {
+          tabela = DatabaseConstants.tabelaChavesSSH;
+        } else {
+          return [];
+        }
+
+        final box = _getBox(tabela);
+        await box.clear();
+        debugPrint(
+            '[DATABASE] ✅ Todos os registros de $tabela foram removidos (clear)');
+        return [];
+      }
+
+      // Se for SELECT, processa leitura/filtragem
+      if (upper.contains('SELECT')) {
+        // Extrai o nome da tabela
+        String tabela;
+        if (upper.contains(DatabaseConstants.tabelaCredenciais.toUpperCase())) {
+          tabela = DatabaseConstants.tabelaCredenciais;
+        } else if (upper
+            .contains(DatabaseConstants.tabelaSenhaMestra.toUpperCase())) {
+          tabela = DatabaseConstants.tabelaSenhaMestra;
+        } else if (upper
+            .contains(DatabaseConstants.tabelaChavesSSH.toUpperCase())) {
+          tabela = DatabaseConstants.tabelaChavesSSH;
         } else {
           return [];
         }
@@ -106,44 +156,21 @@ class DatabaseServiceImpl implements IDatabaseService {
         final box = _getBox(tabela);
 
         // Se for COUNT
-        if (query.toUpperCase().contains('COUNT')) {
+        if (upper.contains('COUNT')) {
           return [
             {'total': box.length},
           ];
         }
 
-        // Se for DELETE
-        if (query.toUpperCase().contains('DELETE')) {
-          await box.clear();
-          return [];
-        }
-
-        // Se for UPDATE (usado em alguns lugares)
-        if (query.toUpperCase().contains('UPDATE')) {
-          // Updates são feitos via atualizar()
-          return [];
-        }
-
-        // SELECT normal - retorna todos os registros
+        // SELECT normal - retorna todos os registros aplicando WHERE/LIMIT
         final resultados = <Map<String, dynamic>>[];
         for (var key in box.keys) {
           final value = box.get(key);
           if (value is Map) {
             final registro = Map<String, dynamic>.from(value);
 
-            // Debug: mostra o registro antes de filtrar
-            if (query.contains('amazon')) {
-              debugPrint(
-                '[DATABASE] Avaliando registro: ${registro['nome']} - ${registro['login']} - ${registro['email']}',
-              );
-            }
-
             // Aplica filtros WHERE se existirem
             final atende = _atendeCondicaoWhere(query, registro);
-
-            if (query.contains('amazon')) {
-              debugPrint('[DATABASE] Atende condição: $atende');
-            }
 
             if (atende) {
               resultados.add(registro);
@@ -152,7 +179,7 @@ class DatabaseServiceImpl implements IDatabaseService {
         }
 
         // Se tem LIMIT 1, retorna só o primeiro
-        if (query.toUpperCase().contains('LIMIT 1') && resultados.isNotEmpty) {
+        if (upper.contains('LIMIT 1') && resultados.isNotEmpty) {
           return [resultados.first];
         }
 

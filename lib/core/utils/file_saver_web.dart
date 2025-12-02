@@ -6,7 +6,7 @@ library;
 import 'dart:html' as html;
 import 'dart:convert';
 
-void saveFile(String content, String filename) {
+Future<String?> saveFile(String content, String filename) async {
   final bytes = utf8.encode(content);
   final blob = html.Blob([bytes]);
   final url = html.Url.createObjectUrlFromBlob(blob);
@@ -18,6 +18,7 @@ void saveFile(String content, String filename) {
   anchor.click();
   html.document.body?.children.remove(anchor);
   html.Url.revokeObjectUrl(url);
+  return null; // Web gerencia o download, não temos o path
 }
 
 Future<String?> pickFile() async {

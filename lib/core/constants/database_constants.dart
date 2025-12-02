@@ -38,8 +38,7 @@ class DatabaseConstants {
   static const String colSenhaTentativasFalhas = 'tentativas_falhas';
 
   /// Script de criação da tabela de credenciais
-  static const String createTableCredenciais =
-      '''
+  static const String createTableCredenciais = '''
     CREATE TABLE $tabelaCredenciais (
       $colCredencialId TEXT PRIMARY KEY,
       $colCredencialNome TEXT NOT NULL,
@@ -57,8 +56,7 @@ class DatabaseConstants {
   ''';
 
   /// Script de criação da tabela de senha mestra
-  static const String createTableSenhaMestra =
-      '''
+  static const String createTableSenhaMestra = '''
     CREATE TABLE $tabelaSenhaMestra (
       $colSenhaId INTEGER PRIMARY KEY AUTOINCREMENT,
       $colSenhaHash TEXT NOT NULL,
@@ -68,4 +66,16 @@ class DatabaseConstants {
       $colSenhaTentativasFalhas INTEGER NOT NULL DEFAULT 0
     )
   ''';
+
+  /// Nome da tabela de chaves SSH
+  static const String tabelaChavesSSH = 'chaves_ssh';
+
+  // Colunas da tabela de chaves SSH
+  static const String colChaveSSHId = 'id';
+  static const String colChaveSSHNome = 'nome';
+  static const String colChaveSSHPublica = 'chave_publica';
+  static const String colChaveSSHPrivada = 'chave_privada';
+  static const String colChaveSSHDescricao = 'descricao';
+  static const String colChaveSSHDataCriacao = 'data_criacao';
+  static const String colChaveSSHDataModificacao = 'data_modificacao';
 }

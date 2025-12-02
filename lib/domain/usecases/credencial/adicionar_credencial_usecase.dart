@@ -25,11 +25,6 @@ class AdicionarCredencialUseCase {
   /// - Right(Unit): Credencial adicionada com sucesso
   /// - Left(Failure): Falha na validação ou ao adicionar
   Future<Either<Failure, Unit>> call(Credencial credencial) async {
-    // Valida os dados da credencial
-    if (!credencial.isValida) {
-      return Left(ValidacaoFailure.credencialInvalida());
-    }
-
     // Valida campos obrigatórios individualmente
     if (!credencial.temNome) {
       return Left(
@@ -45,6 +40,15 @@ class AdicionarCredencialUseCase {
         const ValidacaoFailure(
           mensagem: 'O campo Login é obrigatório',
           codigo: 'VALIDATION_LOGIN_REQUIRED',
+        ),
+      );
+    }
+
+    if (!credencial.temSenha) {
+      return Left(
+        const ValidacaoFailure(
+          mensagem: 'O campo Senha é obrigatório',
+          codigo: 'VALIDATION_SENHA_REQUIRED',
         ),
       );
     }

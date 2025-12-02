@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:cofre_de_senhas/injection/dependency_injection.dart';
 import 'package:cofre_de_senhas/presentation/screens/tela_login.dart';
 import 'package:cofre_de_senhas/presentation/screens/tela_principal.dart';
@@ -16,7 +17,10 @@ void main() async {
     await configurarDependencias();
     debugPrint('[MAIN] Dependências configuradas com sucesso!');
 
-    // NÃO inicializa o banco aqui - será lazy loaded quando necessário
+    // Inicializa o banco de dados aqui para garantir que esteja pronto
+    debugPrint('[MAIN] Inicializando banco de dados...');
+    await getIt<IDatabaseService>().inicializar();
+    debugPrint('[MAIN] Banco de dados inicializado com sucesso!');
 
     runApp(const CofreDeSenhasApp());
   } catch (e, stackTrace) {
@@ -61,6 +65,8 @@ class CofreDeSenhasApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return MaterialApp(
       title: 'Cofre de Senhas',
       debugShowCheckedModeBanner: false,
@@ -69,6 +75,7 @@ class CofreDeSenhasApp extends StatelessWidget {
           seedColor: Colors.blue,
           brightness: Brightness.light,
         ),
+        textTheme: GoogleFonts.notoSansTextTheme(textTheme),
         useMaterial3: true,
       ),
       darkTheme: ThemeData(
@@ -76,14 +83,19 @@ class CofreDeSenhasApp extends StatelessWidget {
           seedColor: Colors.blue,
           brightness: Brightness.dark,
         ),
+        textTheme: GoogleFonts.notoSansTextTheme(
+          textTheme.apply(
+            bodyColor: Colors.white,
+            displayColor: Colors.white,
+          ),
+        ),
         useMaterial3: true,
       ),
       themeMode: ThemeMode.system,
 
       // Rotas nomeadas
-      initialRoute: '/login', // Vai direto para login, sem splash
+      initialRoute: '/login', // Vai direto para login
       routes: {
-        '/': (context) => const TelaLogin(), // Rota raiz também é login
         '/login': (context) => const TelaLogin(),
         '/principal': (context) => const TelaPrincipal(),
         '/formulario': (context) {
@@ -105,103 +117,6 @@ class CofreDeSenhasApp extends StatelessWidget {
         }
         return null;
       },
-    );
-  }
-}
-
-/// Tela de splash inicial
-///
-/// Verifica se já existe senha mestra configurada e
-/// navega para a tela apropriada
-class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
-
-  @override
-  State<SplashScreen> createState() => _SplashScreenState();
-}
-
-class _SplashScreenState extends State<SplashScreen> {
-  @override
-  void initState() {
-    super.initState();
-    _verificarSenhaMestra();
-  }
-
-  Future<void> _verificarSenhaMestra() async {
-    try {
-      debugPrint('[SPLASH] Iniciando verificação...');
-
-      if (!mounted) return;
-
-      // Tenta inicializar o banco com timeout
-      debugPrint('[SPLASH] Tentando inicializar banco de dados...');
-      try {
-        await getIt<IDatabaseService>().inicializar().timeout(
-          const Duration(seconds: 5),
-        );
-        debugPrint('[SPLASH] Banco inicializado com sucesso!');
-      } catch (dbError) {
-        debugPrint('[SPLASH] Erro ao inicializar banco: $dbError');
-        // Continua mesmo com erro do banco
-      }
-
-      if (!mounted) return;
-
-      // Aguarda um pouco para transição suave
-      await Future.delayed(const Duration(milliseconds: 500));
-
-      if (!mounted) return;
-
-      debugPrint('[SPLASH] Navegando para tela de login...');
-      Navigator.of(context).pushReplacementNamed('/login');
-    } catch (e, stackTrace) {
-      debugPrint('[SPLASH] Erro geral: $e');
-      debugPrint('[SPLASH] Stack trace: $stackTrace');
-
-      if (!mounted) return;
-
-      // Tenta navegar mesmo com erro
-      Navigator.of(context).pushReplacementNamed('/login');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.primary,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.lock,
-              size: 100,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Cofre de Senhas',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onPrimary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Suas senhas seguras',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(
-                  context,
-                ).colorScheme.onPrimary.withValues(alpha: 0.8),
-              ),
-            ),
-            const SizedBox(height: 48),
-            CircularProgressIndicator(
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

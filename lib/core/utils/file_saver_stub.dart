@@ -2,7 +2,7 @@
 // Esse arquivo é usado quando dart:html não está disponível
 library;
 
-void saveFile(String content, String filename) {
+Future<String?> saveFile(String content, String filename) async {
   throw UnsupportedError(
     'Salvamento de arquivo não suportado nesta plataforma',
   );
