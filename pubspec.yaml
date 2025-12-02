@@ -1,0 +1,51 @@
+name: cofre_de_senhas
+description: "A new Flutter project."
+
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # Functional Programming
+  dartz: ^0.10.1
+  
+  # Value Equality
+  equatable: ^2.0.5
+  
+  # Database - Hive (NoSQL que funciona em web, mobile e desktop)
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  path_provider: ^2.1.1
+  
+  # Criptografia
+  encrypt: ^5.0.3
+  crypto: ^3.0.3
+  
+  # Injeção de Dependências
+  get_it: ^7.6.4
+  
+  # Armazenamento Seguro (desabilitado temporariamente - problema de compilação Linux)
+  # flutter_secure_storage: ^9.0.0
+  
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.0
+  flutter_lints: ^5.0.0
+
+
+flutter:
+
+  uses-material-design: true
+
+  
