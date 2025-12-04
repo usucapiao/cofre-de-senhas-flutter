@@ -3,11 +3,18 @@ import 'package:cofre_de_senhas/domain/repositories/i_chave_ssh_repository.dart'
 import 'package:cofre_de_senhas/core/errors/failures.dart';
 import 'package:dartz/dartz.dart';
 
+/// Caso de uso para buscar e listar chaves SSH.
+///
+/// Permite ordenação dos resultados em memória.
 class BuscarChavesSSHUseCase {
   final IChaveSSHRepository repository;
 
   BuscarChavesSSHUseCase(this.repository);
 
+  /// Busca todas as chaves SSH com opções de ordenação.
+  ///
+  /// [ordenarPor] - Campo para ordenação ('nome', 'dataCriacao', 'dataModificacao').
+  /// [ordem] - Direção da ordenação ('asc', 'desc').
   Future<Either<Failure, List<ChaveSSH>>> call({
     String ordenarPor = 'nome',
     String ordem = 'asc',

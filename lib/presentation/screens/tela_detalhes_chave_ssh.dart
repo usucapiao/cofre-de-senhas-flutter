@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:cofre_de_senhas/domain/entities/chave_ssh.dart';
 import 'package:cofre_de_senhas/presentation/screens/tela_formulario_chave_ssh.dart';
 
+/// Tela de detalhes de uma Chave SSH.
+///
+/// Exibe as informações da chave e permite copiar as chaves pública/privada.
 class TelaDetalhesChaveSSH extends StatelessWidget {
   final ChaveSSH chave;
 

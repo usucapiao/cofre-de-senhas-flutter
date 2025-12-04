@@ -4,12 +4,18 @@ import 'package:cofre_de_senhas/services/criptografia/i_criptografia_service.dar
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:crypto/crypto.dart';
 
-/// Implementação do serviço de criptografia usando AES e SHA-256
+/// Implementação do serviço de criptografia usando AES e SHA-256.
+///
+/// Utiliza a biblioteca `encrypt` para operações de criptografia simétrica.
+/// A chave mestra é derivada usando SHA-256 para garantir 32 bytes.
 class CriptografiaServiceImpl implements ICriptografiaService {
   late final encrypt.Key _key;
   late final encrypt.IV _iv;
   late final encrypt.Encrypter _encrypter;
 
+  /// Inicializa o serviço com a chave mestra fornecida.
+  ///
+  /// A chave é processada via SHA-256 para criar uma chave AES válida.
   CriptografiaServiceImpl({required String chave}) {
     // Gera uma chave de 256 bits (32 bytes) a partir da chave fornecida
     final keyBytes = sha256.convert(utf8.encode(chave)).bytes;
@@ -24,6 +30,9 @@ class CriptografiaServiceImpl implements ICriptografiaService {
     );
   }
 
+  /// Criptografa um texto plano.
+  ///
+  /// Retorna o texto cifrado em formato Base64.
   @override
   String criptografar(String texto) {
     try {
@@ -34,6 +43,9 @@ class CriptografiaServiceImpl implements ICriptografiaService {
     }
   }
 
+  /// Descriptografa um texto cifrado em Base64.
+  ///
+  /// Retorna o texto plano original.
   @override
   String descriptografar(String textoCriptografado) {
     try {
@@ -44,6 +56,7 @@ class CriptografiaServiceImpl implements ICriptografiaService {
     }
   }
 
+  /// Gera um hash SHA-256 do texto fornecido.
   @override
   String gerarHash(String texto) {
     try {

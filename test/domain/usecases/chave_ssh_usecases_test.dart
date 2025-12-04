@@ -17,6 +17,9 @@ class MockChaveSSHRepository extends Mock implements IChaveSSHRepository {}
 class MockGeradorChavesSSHService extends Mock
     implements IGeradorChavesSSHService {}
 
+/// Testes unitários para os UseCases de Chave SSH.
+///
+/// Verifica a interação correta entre os UseCases e o Repositório/Serviço mockados.
 void main() {
   late MockChaveSSHRepository mockRepository;
   late MockGeradorChavesSSHService mockService;

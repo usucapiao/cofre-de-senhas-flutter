@@ -8,7 +8,15 @@ import 'package:cofre_de_senhas/core/errors/failures.dart';
 import 'package:dartz/dartz.dart';
 import 'package:pointycastle/export.dart';
 
+/// Implementação do serviço de geração de chaves SSH.
+///
+/// Utiliza a biblioteca `pointycastle` para gerar chaves RSA.
+/// A geração é executada em uma Isolate separada para não bloquear a UI.
 class GeradorChavesSSHService implements IGeradorChavesSSHService {
+  /// Gera um par de chaves SSH.
+  ///
+  /// Valida o tipo de chave (apenas RSA suportado) e delega a criação
+  /// para uma tarefa em background via [compute].
   @override
   Future<Either<Failure, ParChavesSSH>> gerarChaves({
     String tipo = 'RSA',
@@ -44,7 +52,10 @@ class GeradorChavesSSHService implements IGeradorChavesSSHService {
   }
 }
 
-/// Função top-level para execução em Isolate via compute
+/// Função top-level para execução em Isolate via compute.
+///
+/// Recebe um mapa de parâmetros e retorna o [ParChavesSSH] gerado.
+/// Instancia seu próprio gerador de números aleatórios seguro (Fortuna).
 Future<ParChavesSSH> _gerarChavesTask(Map<String, dynamic> params) async {
   final int bits = params['bits'];
   final String comentario = params['comentario'];

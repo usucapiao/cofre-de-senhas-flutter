@@ -1,5 +1,8 @@
 import 'package:cofre_de_senhas/domain/entities/chave_ssh.dart';
 
+/// Modelo de dados para Chave SSH.
+///
+/// Responsável pela conversão entre a entidade [ChaveSSH] e o formato de persistência (Map/JSON).
 class ChaveSSHModel extends ChaveSSH {
   const ChaveSSHModel({
     required super.id,
@@ -11,6 +14,7 @@ class ChaveSSHModel extends ChaveSSH {
     required super.dataModificacao,
   });
 
+  /// Cria uma instância do modelo a partir da entidade de domínio.
   factory ChaveSSHModel.fromEntity(ChaveSSH entity) {
     return ChaveSSHModel(
       id: entity.id,
@@ -23,6 +27,7 @@ class ChaveSSHModel extends ChaveSSH {
     );
   }
 
+  /// Cria uma instância do modelo a partir de um Map (banco de dados).
   factory ChaveSSHModel.fromMap(Map<String, dynamic> map) {
     return ChaveSSHModel(
       id: map['id'] ?? '',
@@ -35,6 +40,7 @@ class ChaveSSHModel extends ChaveSSH {
     );
   }
 
+  /// Converte o modelo para um Map compatível com o banco de dados.
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -47,6 +53,7 @@ class ChaveSSHModel extends ChaveSSH {
     };
   }
 
+  /// Converte o modelo de volta para a entidade de domínio.
   ChaveSSH toEntity() {
     return ChaveSSH(
       id: id,

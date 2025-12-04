@@ -10,6 +10,10 @@ import 'package:cofre_de_senhas/domain/usecases/chave_ssh/pesquisar_chave_ssh_us
 import 'package:cofre_de_senhas/domain/usecases/chave_ssh/gerar_par_chaves_ssh_usecase.dart';
 import 'package:cofre_de_senhas/core/errors/failures.dart';
 
+/// Controller para gerenciamento de Chaves SSH.
+///
+/// Gerencia o estado da UI e interage com os UseCases de Chave SSH.
+/// Notifica os listeners (UI) sobre mudanças de estado (carregando, erro, sucesso).
 class ChaveSSHController extends ChangeNotifier {
   final AdicionarChaveSSHUseCase adicionarUseCase;
   final AtualizarChaveSSHUseCase atualizarUseCase;
