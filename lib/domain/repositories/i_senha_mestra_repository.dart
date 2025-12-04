@@ -10,7 +10,7 @@ import 'package:dartz/dartz.dart';
 /// - Interface Segregation (SOLID): Interface coesa e específica
 /// - Single Responsibility: Apenas operações relacionadas à senha mestra
 ///
-/// Usa Either<Failure, T> para retornar sucesso ou falha de forma funcional
+/// Usa `Either<Failure, T>` para retornar sucesso ou falha de forma funcional
 /// Left = Falha, Right = Sucesso
 abstract class ISenhaMestraRepository {
   /// Obtém a senha mestra armazenada
@@ -253,7 +253,7 @@ abstract class ISenhaMestraRepository {
   /// - Se deve ser trocada
   ///
   /// Retorna:
-  /// - Right(Map<String, dynamic>): Informações de segurança
+  /// - Right(`Map<String, dynamic>`): Informações de segurança
   /// - Left(Failure): Erro ao obter informações
   ///
   /// Exemplo:

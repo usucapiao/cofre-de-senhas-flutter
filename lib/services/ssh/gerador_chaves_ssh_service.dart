@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'dart:typed_data';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -185,9 +184,7 @@ String _encodePrivateKeyToPEM(RSAPrivateKey privateKey) {
 List<int> _encodeBigInt(BigInt number) {
   if (number == BigInt.zero) return [0];
 
-  var needsPaddingByte = false;
   var rawSize = (number.bitLength + 7) >> 3;
-  var size = rawSize;
 
   if (rawSize > 0) {
     // Check if the most significant bit is set

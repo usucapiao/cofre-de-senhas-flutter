@@ -1,4 +1,3 @@
-import 'package:cofre_de_senhas/core/errors/failures.dart';
 import 'package:cofre_de_senhas/domain/entities/chave_ssh.dart';
 import 'package:cofre_de_senhas/domain/entities/par_chaves_ssh.dart';
 import 'package:cofre_de_senhas/domain/repositories/i_chave_ssh_repository.dart';

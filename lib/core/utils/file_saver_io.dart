@@ -39,9 +39,7 @@ Future<String?> saveFile(String content, String filename) async {
       }
     }
 
-    if (directory == null) {
-      directory = await getApplicationDocumentsDirectory();
-    }
+    directory ??= await getApplicationDocumentsDirectory();
 
     final path = '${directory.path}${Platform.pathSeparator}$filename';
     final file = File(path);

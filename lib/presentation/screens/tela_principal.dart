@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:cofre_de_senhas/injection/dependency_injection.dart';
 import 'package:cofre_de_senhas/presentation/controllers/credencial_controller.dart';
 import 'package:cofre_de_senhas/presentation/controllers/chave_ssh_controller.dart';
 import 'package:cofre_de_senhas/presentation/widgets/credencial_card_widget.dart';
 import 'package:cofre_de_senhas/presentation/widgets/chave_ssh_card_widget.dart';
-import 'package:cofre_de_senhas/presentation/screens/tela_formulario_credencial.dart';
-import 'package:cofre_de_senhas/presentation/screens/tela_detalhes_credencial.dart';
 import 'package:cofre_de_senhas/presentation/screens/tela_formulario_chave_ssh.dart';
 import 'package:cofre_de_senhas/presentation/screens/tela_detalhes_chave_ssh.dart';
 import 'package:cofre_de_senhas/core/utils/file_saver_stub.dart'
