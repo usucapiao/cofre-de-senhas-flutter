@@ -8,12 +8,7 @@ import 'package:cofre_de_senhas/domain/entities/senha_mestra.dart';
 /// - Serialização (toMap) - Entidade → Map
 /// - Deserialização (fromMap) - Map → Entidade
 /// - Conversão para JSON
-///
-/// Segue os princípios:
-/// - Single Responsibility: Apenas conversão de dados
-/// - Liskov Substitution: Pode substituir SenhaMestra
-/// - Data Transfer Object: Facilita transferência entre camadas
-/// - Security by Design: Nunca expõe hash completo em logs
+
 class SenhaMestraModel extends SenhaMestra {
   const SenhaMestraModel({
     required super.hashSenha,
@@ -26,12 +21,7 @@ class SenhaMestraModel extends SenhaMestra {
   /// Factory constructor: Cria SenhaMestraModel a partir de uma SenhaMestra
   ///
   /// Útil para converter entidade de domínio em model de dados
-  ///
-  /// Exemplo:
-  /// ```dart
-  /// final senhaMestra = SenhaMestra.nova(hashSenha: 'hash123...');
-  /// final model = SenhaMestraModel.fromEntity(senhaMestra);
-  /// ```
+
   factory SenhaMestraModel.fromEntity(SenhaMestra senhaMestra) {
     return SenhaMestraModel(
       hashSenha: senhaMestra.hashSenha,

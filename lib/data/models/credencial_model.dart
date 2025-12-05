@@ -1,5 +1,3 @@
-// lib/data/models/credencial_model.dart
-
 import 'package:cofre_de_senhas/domain/entities/credencial.dart';
 
 /// Model de Credencial - Camada de Dados
@@ -10,11 +8,7 @@ import 'package:cofre_de_senhas/domain/entities/credencial.dart';
 /// - Serialização (toMap) - Entidade → Map
 /// - Deserialização (fromMap) - Map → Entidade
 /// - Conversão para JSON
-///
-/// Segue os princípios:
-/// - Single Responsibility: Apenas conversão de dados
-/// - Liskov Substitution: Pode substituir Credencial
-/// - Data Transfer Object: Facilita transferência entre camadas
+
 class CredencialModel extends Credencial {
   const CredencialModel({
     required super.id,

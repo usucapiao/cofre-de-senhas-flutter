@@ -4,7 +4,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:flutter/foundation.dart';
 
 /// Implementação do serviço de banco de dados usando Hive
-/// Hive é um banco NoSQL que funciona em web, mobile e desktop
+
 class DatabaseServiceImpl implements IDatabaseService {
   Box? _credenciaisBox;
   Box? _senhaMestraBox;
@@ -28,14 +28,7 @@ class DatabaseServiceImpl implements IDatabaseService {
       // Inicializa o Hive com path específico para web
       if (kIsWeb) {
         debugPrint('[DATABASE] Modo WEB - usando IndexedDB para persistência');
-        // No web, Hive.initFlutter() usa automaticamente IndexedDB
-        // que persiste os dados no navegador.
-        //
-        // FIX (02/12/2025): Anteriormente, estava sendo passado 'cofre_senhas_db'
-        // como argumento. Isso causava erro na persistência web, pois o Hive
-        // no navegador não utiliza caminhos de diretório da mesma forma que
-        // no desktop/mobile. A chamada deve ser sem argumentos para usar
-        // o padrão do IndexedDB corretamente.
+
         await Hive.initFlutter();
       } else {
         debugPrint('[DATABASE] Modo DESKTOP/MOBILE - usando arquivos locais');
@@ -43,7 +36,7 @@ class DatabaseServiceImpl implements IDatabaseService {
       }
       debugPrint('[DATABASE] Hive inicializado!');
 
-      // Abre as boxes (tabelas) - essas boxes persistem automaticamente
+      // Abre as tabelas - persistem automaticamente
       debugPrint('[DATABASE] Abrindo boxes persistentes...');
       _credenciaisBox = await Hive.openBox(_credenciaisBoxName);
       _senhaMestraBox = await Hive.openBox(_senhaMestraBoxName);
@@ -51,7 +44,7 @@ class DatabaseServiceImpl implements IDatabaseService {
 
       _initialized = true;
       debugPrint(
-        '[DATABASE] ✅ Banco Hive pronto! (${kIsWeb ? "WEB" : "DESKTOP"})',
+        '[DATABASE]  Banco Hive pronto! (${kIsWeb ? "WEB" : "DESKTOP"})',
       );
       debugPrint(
         '[DATABASE] - Credenciais: ${_credenciaisBox!.length} registros',
@@ -63,10 +56,10 @@ class DatabaseServiceImpl implements IDatabaseService {
         '[DATABASE] - Chaves SSH: ${_chavesSSHBox!.length} registros',
       );
       debugPrint(
-        '[DATABASE] 💾 Dados persistem em: ${kIsWeb ? "IndexedDB do navegador" : "Arquivos locais"}',
+        '[DATABASE]  Dados persistem em: ${kIsWeb ? "IndexedDB do navegador" : "Arquivos locais"}',
       );
     } catch (e, stackTrace) {
-      debugPrint('[DATABASE] ❌ ERRO ao inicializar: $e');
+      debugPrint('[DATABASE]  ERRO ao inicializar: $e');
       debugPrint('[DATABASE] Stack: $stackTrace');
       rethrow;
     }
@@ -133,7 +126,7 @@ class DatabaseServiceImpl implements IDatabaseService {
         final box = _getBox(tabela);
         await box.clear();
         debugPrint(
-            '[DATABASE] ✅ Todos os registros de $tabela foram removidos (clear)');
+            '[DATABASE]  Todos os registros de $tabela foram removidos (clear)');
         return [];
       }
 
@@ -207,7 +200,7 @@ class DatabaseServiceImpl implements IDatabaseService {
         dados['id'] = nextId;
         await box.put(nextId, dados);
         await box.flush(); // Força gravação no disco/IndexedDB
-        debugPrint('[DATABASE] ✅ Inserido com ID: $nextId (PERSISTIDO)');
+        debugPrint('[DATABASE]  Inserido com ID: $nextId (PERSISTIDO)');
         return nextId;
       }
 
@@ -215,10 +208,10 @@ class DatabaseServiceImpl implements IDatabaseService {
       final id = dados['id'] as String;
       await box.put(id, dados);
       await box.flush(); // Força gravação no disco/IndexedDB
-      debugPrint('[DATABASE] ✅ Inserido com ID: $id (PERSISTIDO)');
+      debugPrint('[DATABASE]  Inserido com ID: $id (PERSISTIDO)');
       return 1; // Retorna 1 indicando sucesso
     } catch (e) {
-      debugPrint('[DATABASE] ❌ Erro ao inserir: $e');
+      debugPrint('[DATABASE]  Erro ao inserir: $e');
       rethrow;
     }
   }
@@ -251,7 +244,7 @@ class DatabaseServiceImpl implements IDatabaseService {
           updated.addAll(dados);
           await box.put(id, updated);
           await box.flush(); // Força gravação
-          debugPrint('[DATABASE] ✅ Atualizado registro ID: $id (PERSISTIDO)');
+          debugPrint('[DATABASE]  Atualizado registro ID: $id (PERSISTIDO)');
           return 1;
         }
         return 0;
@@ -265,14 +258,14 @@ class DatabaseServiceImpl implements IDatabaseService {
         await box.put(whereValue, updated);
         await box.flush(); // Força gravação
         debugPrint(
-          '[DATABASE] ✅ Atualizado registro ID: $whereValue (PERSISTIDO)',
+          '[DATABASE]  Atualizado registro ID: $whereValue (PERSISTIDO)',
         );
         return 1;
       }
 
       return 0;
     } catch (e) {
-      debugPrint('[DATABASE] ❌ Erro ao atualizar: $e');
+      debugPrint('[DATABASE]  Erro ao atualizar: $e');
       rethrow;
     }
   }
@@ -296,16 +289,16 @@ class DatabaseServiceImpl implements IDatabaseService {
       if (tabela == DatabaseConstants.tabelaSenhaMestra) {
         final id = int.tryParse(whereValue) ?? 1;
         await box.delete(id);
-        debugPrint('[DATABASE] ✅ Excluído registro ID: $id');
+        debugPrint('[DATABASE]  Excluído registro ID: $id');
         return 1;
       }
 
       // Para credenciais, usa ID string
       await box.delete(whereValue);
-      debugPrint('[DATABASE] ✅ Excluído registro ID: $whereValue');
+      debugPrint('[DATABASE]  Excluído registro ID: $whereValue');
       return 1;
     } catch (e) {
-      debugPrint('[DATABASE] ❌ Erro ao excluir: $e');
+      debugPrint('[DATABASE]  Erro ao excluir: $e');
       rethrow;
     }
   }

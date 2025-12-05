@@ -2,7 +2,7 @@ import 'package:cofre_de_senhas/domain/entities/chave_ssh.dart';
 
 /// Modelo de dados para Chave SSH.
 ///
-/// Responsável pela conversão entre a entidade [ChaveSSH] e o formato de persistência (Map/JSON).
+/// Responsável pela conversão entre a entidade (ChaveSSH) e o formato de persistência (Map/JSON).
 class ChaveSSHModel extends ChaveSSH {
   const ChaveSSHModel({
     required super.id,
